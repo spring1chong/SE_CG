@@ -1,0 +1,4 @@
+﻿  glad.c
+/IDE/lib/glad/src/glad.c(1,1): error C1083: 无法打开源文件: “..\..\..\..\..\IDE\lib\glad\src\glad.c”: No such file or directory
+  (编译源文件“/IDE/lib/glad/src/glad.c”)
+  
