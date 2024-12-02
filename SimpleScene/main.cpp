@@ -22,9 +22,6 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 void processInput(GLFWwindow* window);
 
-void setLightingParameters(Shader& shader, Parameter para_1, Parameter para_2, glm::mat4 projection, glm::mat4 view);
-void render(glm::mat4 model, Shader& shader, unsigned int VAO, glm::vec3 vec3_1, glm::vec3 vec3_2);
-
 // 窗口设置
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -147,17 +144,17 @@ int main()
 
 	//获取各个平面的数据
 	//float CeilingVertices[36], FloorVertices[36], LWallVertices[36], RWallVertices[36], FWallVertices[36];
-	float Vertices[5][36];
+	float RoomVertices[5][36];
 
 	float BoardVertices[36];
 	//float FanVertices[0][18], FanVertices[1][18];
 	float FanVertices[2][18];
 
-	std::copy(vertices + 180, vertices + 216, Vertices[0]);
-	std::copy(vertices + 144, vertices + 180, Vertices[1]);
-	std::copy(vertices + 72, vertices + 108, Vertices[2]);
-	std::copy(vertices + 108, vertices + 144, Vertices[3]);
-	std::copy(vertices + 0, vertices + 36, Vertices[4]);
+	std::copy(vertices + 180, vertices + 216, RoomVertices[0]);
+	std::copy(vertices + 144, vertices + 180, RoomVertices[1]);
+	std::copy(vertices + 72, vertices + 108, RoomVertices[2]);
+	std::copy(vertices + 108, vertices + 144, RoomVertices[3]);
+	std::copy(vertices + 0, vertices + 36, RoomVertices[4]);
 
 	std::copy(vertices + 0, vertices + 36, BoardVertices);
 	std::copy(windmillVertices + 0, windmillVertices + 18, FanVertices[0]);
@@ -168,62 +165,72 @@ int main()
 	//unsigned int CeilingVAO, FloorVAO, LWallVAO, RWallVAO, FWallVAO, lightCubeVAO, LLeafVAO, SLeafVAO;
 	unsigned int VBO[8], VAO[8];
 
-	//载入天花板的顶点信息
-	//载入地板的顶点信息
-	//载入左墙的顶点信息
-	//载入右墙的顶点信息
-	//载入前墙的顶点信息
+	//载入天花板的顶点信息 //载入地板的顶点信息 //载入左墙的顶点信息 //载入右墙的顶点信息 //载入前墙的顶点信息
 	for (size_t i = 0; i < 5; i++)
 	{
+		// 生成并绑定VAO
 		glGenVertexArrays(1, &VAO[i]);
-		glGenBuffers(1, &VBO[i]);
-
-		glBindBuffer(GL_ARRAY_BUFFER, VBO[i]);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(Vertices[i]), Vertices[i], GL_STATIC_DRAW);
-
 		glBindVertexArray(VAO[i]);
 
-		// 载入位置
-		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(0 * sizeof(float)));
+		// 生成并绑定VBO
+		glGenBuffers(1, &VBO[i]);
+		glBindBuffer(GL_ARRAY_BUFFER, VBO[i]);
+
+		// 填充顶点数据
+		glBufferData(GL_ARRAY_BUFFER, sizeof(RoomVertices[i]), RoomVertices[i], GL_STATIC_DRAW);
+
+		// 配置顶点属性：位置
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 		glEnableVertexAttribArray(0);
-		// 载入法向量
+
+		// 配置顶点属性：法向量
 		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
 		glEnableVertexAttribArray(1);
+
+		// 解绑VAO和VBO（可选）
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		glBindVertexArray(0);
 	}
+
 
 	// 载入方块灯的顶点信息
 	{
 		glGenVertexArrays(1, &VAO[5]);
-		glGenBuffers(1, &VBO[5]);
-
-		glBindBuffer(GL_ARRAY_BUFFER, VBO[5]);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
 		glBindVertexArray(VAO[5]);
 
+		glGenBuffers(1, &VBO[5]);
 		glBindBuffer(GL_ARRAY_BUFFER, VBO[5]);
+
+		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 		glEnableVertexAttribArray(0);
+
+		// 解绑VAO和VBO（可选，防止意外修改）
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		glBindVertexArray(0);
 	}
 
-	//载入大叶片的顶点信息
-	//载入小叶片的顶点信息
+
+	//载入大叶片的顶点信息 //载入小叶片的顶点信息
 	for (size_t i = 6; i < 8; i++)
 	{
 		glGenVertexArrays(1, &VAO[i]);
-		glGenBuffers(1, &VBO[i]);
-
-		glBindBuffer(GL_ARRAY_BUFFER, VBO[i]);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(FanVertices[i - 6]), FanVertices[i - 6], GL_STATIC_DRAW);
-
 		glBindVertexArray(VAO[i]);
 
-		// 载入位置
+		glGenBuffers(1, &VBO[i]);
+		glBindBuffer(GL_ARRAY_BUFFER, VBO[i]);
+
+		glBufferData(GL_ARRAY_BUFFER, sizeof(FanVertices[i - 6]), FanVertices[i - 6], GL_STATIC_DRAW);
+
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(0 * sizeof(float)));
 		glEnableVertexAttribArray(0);
-		// 载入法向量
+
 		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
 		glEnableVertexAttribArray(1);
+
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		glBindVertexArray(0);
 	}
 
 	float angle = 0.0f;
@@ -260,29 +267,59 @@ int main()
 
 		// 确保在设置 Uniforms/Drawing 对象时激活 Shader
 		lightingShader.use();
-		glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+		glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.5f, 100.0f);
 		glm::mat4 view = camera.GetViewMatrix();
 		glm::mat4 model = glm::mat4(1.0f);
 
-		// 绘制天花板
-		// 绘制地板
-		// 绘制左墙
-		// 绘制右墙
-		// 绘制前墙
+		// 绘制天花板 // 绘制地板 // 绘制左墙 // 绘制右墙 // 绘制前墙
 		for (size_t i = 0; i < 5; i++)
 		{
-			setLightingParameters(lightingShader, para_arr[i][0], para_arr[i][1], projection, view);
-			render(model, lightingShader, VAO[i], vec3_arr[i][0], vec3_arr[i][1]);
+			//设置光照参数
+			lightingShader.setVec3("objectColor", para_arr[i][0].x, para_arr[i][0].y, para_arr[i][0].z);
+			lightingShader.setVec3("lightColor", para_arr[i][1].x, para_arr[i][1].y, para_arr[i][1].z);
+			lightingShader.setVec3("lightPos", lightPos);
+			lightingShader.setVec3("viewPos", camera.Position);
+
+			// view/projection 变换
+			lightingShader.setMat4("projection", projection);
+			lightingShader.setMat4("view", view);
+
+			// 世界坐标变换
+			model = glm::mat4(1.0f);
+			model = glm::translate(model, vec3_arr[i][0]);
+			model = glm::scale(model, vec3_arr[i][1]);
+			lightingShader.setMat4("model", model);
+
+			// 渲染
+			glBindVertexArray(VAO[i]);
+			glDrawArrays(GL_TRIANGLES, 0, 36);
 		}
 
-		// 绘制棕色边框
-		// 绘制黑板
-		 for (size_t i = 5; i < 7; i++)
+		// 绘制棕色边框 // 绘制黑板
+		for (size_t i = 5; i < 7; i++)
 		{
-			setLightingParameters(lightingShader, para_arr[i][0], para_arr[i][1], projection, view);
-			render(model, lightingShader, VAO[4], vec3_arr[i][0], vec3_arr[i][1]);
+			//设置光照参数
+			lightingShader.setVec3("objectColor", para_arr[i][0].x, para_arr[i][0].y, para_arr[i][0].z);
+			lightingShader.setVec3("lightColor", para_arr[i][1].x, para_arr[i][1].y, para_arr[i][1].z);
+			lightingShader.setVec3("lightPos", lightPos);
+			lightingShader.setVec3("viewPos", camera.Position);
+
+			// view/projection 变换
+			lightingShader.setMat4("projection", projection);
+			lightingShader.setMat4("view", view);
+
+			// 世界坐标变换
+			model = glm::mat4(1.0f);
+			model = glm::translate(model, vec3_arr[i][0]);
+			model = glm::scale(model, vec3_arr[i][1]);
+			lightingShader.setMat4("model", model);
+
+			// 渲染
+			glBindVertexArray(VAO[4]);
+			glDrawArrays(GL_TRIANGLES, 0, 36);
 		}
 
+		// 绘制风车
 		if (drawWindmillFlag)
 		{
 			if (!fillWindmillFlag)
@@ -406,9 +443,9 @@ void processInput(GLFWwindow* window)
 		glfwSetWindowShouldClose(window, true);
 
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-		camera.ProcessKeyboard(FORWARD, deltaTime);/*
+		camera.ProcessKeyboard(FORWARD, deltaTime);
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-		camera.ProcessKeyboard(BACKWARD, deltaTime);*/
+		camera.ProcessKeyboard(BACKWARD, deltaTime);
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
 		camera.ProcessKeyboard(LEFT, deltaTime);
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
@@ -469,28 +506,4 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 {
 	camera.ProcessMouseScroll(static_cast<float>(yoffset));
-}
-
-void setLightingParameters(Shader& shader, Parameter para_1, Parameter para_2, glm::mat4 projection, glm::mat4 view) {
-	//设置光照参数
-	shader.setVec3("objectColor", para_1.x, para_1.y, para_1.z);
-	shader.setVec3("lightColor", para_2.x, para_2.y, para_2.z);
-	shader.setVec3("lightPos", lightPos);
-	shader.setVec3("viewPos", camera.Position);
-
-	// view/projection 变换
-	shader.setMat4("projection", projection);
-	shader.setMat4("view", view);
-}
-
-void render(glm::mat4 model, Shader& shader, unsigned int VAO, glm::vec3 vec3_1, glm::vec3 vec3_2) {
-	// 世界坐标变换
-	model = glm::mat4(1.0f);
-	model = glm::translate(model, vec3_1);
-	model = glm::scale(model, vec3_2);
-	shader.setMat4("model", model);
-
-	// 渲染棕色边框
-	glBindVertexArray(VAO);
-	glDrawArrays(GL_TRIANGLES, 0, 36);
 }
