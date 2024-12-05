@@ -9,12 +9,15 @@
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
+    <Filter Include="Shader">
+      <UniqueIdentifier>{fa70d147-03e1-4529-b444-88e5955cff96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{2444b426-b8df-4237-9638-e016253dc713}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="camera.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="shader.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="model.h">
@@ -23,31 +26,28 @@
     <ClInclude Include="mesh.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="Snowflake.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="Particle.h">
+    <ClInclude Include="shader.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="lightcube.fs">
-      <Filter>源文件</Filter>
-    </None>
-    <None Include="lightcube.vs">
-      <Filter>源文件</Filter>
+    <None Include="lighting.vs">
+      <Filter>Shader</Filter>
     </None>
     <None Include="lighting.fs">
-      <Filter>源文件</Filter>
+      <Filter>Shader</Filter>
     </None>
-    <None Include="lighting.vs">
-      <Filter>源文件</Filter>
+    <None Include="lightcube.vs">
+      <Filter>Shader</Filter>
     </None>
-    <None Include="christmas_tree.fs">
-      <Filter>源文件</Filter>
+    <None Include="lightcube.fs">
+      <Filter>Shader</Filter>
     </None>
     <None Include="christmas_tree.vs">
-      <Filter>源文件</Filter>
+      <Filter>Shader</Filter>
+    </None>
+    <None Include="christmas_tree.fs">
+      <Filter>Shader</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -57,8 +57,26 @@
     <ClCompile Include="..\..\..\..\..\..\IDE\lib\glad\src\glad.c">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="Particle.cpp">
-      <Filter>源文件</Filter>
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_widgets.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_tables.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_draw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_demo.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\backends\imgui_impl_glfw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\backends\imgui_impl_opengl3.cpp">
+      <Filter>ImGui</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

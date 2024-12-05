@@ -118,7 +118,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>D:\IDE\lib\stb;D:\IDE\lib\assimp-5.2.4\include;D:\IDE\lib\glad\include;D:\IDE\lib\glfw-3.4.bin.WIN64\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>D:\IDE\lib\stb;D:\IDE\lib\imgui-1.91.5;D:\IDE\lib\imgui-1.91.5\backends;D:\IDE\lib\assimp-5.2.4\include;D:\IDE\lib\glad\include;D:\IDE\lib\glfw-3.4.bin.WIN64\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -133,9 +133,7 @@
     <ClInclude Include="camera.h" />
     <ClInclude Include="mesh.h" />
     <ClInclude Include="model.h" />
-    <ClInclude Include="Particle.h" />
     <ClInclude Include="shader.h" />
-    <ClInclude Include="Snowflake.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="christmas_tree.fs" />
@@ -147,8 +145,14 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\..\..\..\IDE\lib\glad\src\glad.c" />
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\backends\imgui_impl_glfw.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\backends\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_demo.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_draw.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_tables.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\IDE\lib\imgui-1.91.5\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Particle.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
