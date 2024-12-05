@@ -119,79 +119,6 @@ float pausedAngle = 0.0f; // 添加变量保存暂停时的角度
 float pausedFrame = 0.0f; // 添加变量保存暂停时的帧数
 bool startSnowing = false;
 bool lightsOn = false;
-const float SNOW_AREA_MIN_X = -0.05f;
-const float SNOW_AREA_MAX_X = 0.05f;
-const float SNOW_AREA_MIN_Z = -0.05f;
-const float SNOW_AREA_MAX_Z = 0.05f;
-std::vector<Snowflake> snowflakes;
-
-std::default_random_engine generator;
-std::uniform_real_distribution<float> distributionX(SNOW_AREA_MIN_X, SNOW_AREA_MAX_X);
-std::uniform_real_distribution<float> distributionZ(SNOW_AREA_MIN_Z, SNOW_AREA_MAX_Z);
-
-void updateSnowflakes(float deltaTime) {
-	if (startSnowing) {
-		// 生成新的雪花
-		float x = distributionX(generator);
-		float z = distributionZ(generator);
-		snowflakes.push_back(Snowflake(glm::vec3(x, 0.3f, z)));
-	}
-
-	for (auto it = snowflakes.begin(); it != snowflakes.end();) {
-		it->update(deltaTime);
-		if (it->isOnGround(-0.1f)) {
-			it = snowflakes.erase(it); // 雪花落到地面后消失
-		}
-		else {
-			++it;
-		}
-	}
-}
-void renderSnowflakes(Shader& shader) {
-	for (const auto& snowflake : snowflakes) {
-		shader.setVec3("objectColor", 1.0f, 1.0f, 1.0f);
-		glm::mat4 model = glm::mat4(1.0f);
-		model = glm::translate(model, snowflake.position);
-		model = glm::translate(model, glm::vec3(0.0f, 0.0f, -0.05f));
-		model = glm::scale(model, glm::vec3(0.05f, 0.2f, 0.1f));
-		shader.setMat4("model", model);
-		// 渲染雪花（假设雪花是一个小立方体）
-		glDrawArrays(GL_TRIANGLES, 0, 36);
-	}
-}
-
-std::vector<Particle> particles;
-std::default_random_engine particleGenerator;
-std::uniform_real_distribution<float> distribution(-0.05f, 0.05f);
-
-void updateParticles(float deltaTime) {
-	if (lightsOn) {
-			glm::vec3 startPos = glm::vec3(0.0f, 0.5f, 0.0f);
-			glm::vec3 startVel = glm::vec3(distribution(particleGenerator), distribution(particleGenerator), distribution(particleGenerator));
-			particles.push_back(Particle(startPos, startVel, 1.0f));
-	}
-
-	for (auto it = particles.begin(); it != particles.end();) {
-		it->update(deltaTime);
-		if (!it->isAlive()) {
-			it = particles.erase(it);
-		}
-		else {
-			++it;
-		}
-	}
-}
-void renderParticles(Shader& shader) {
-	for (const auto& particle : particles) {
-		shader.setVec3("objectColor", 1.0f, 0.84f, 0.0f);
-		glm::mat4 model = glm::mat4(1.0f);
-		model = glm::translate(model, particle.position);
-		model = glm::translate(model, glm::vec3(0.0f, -0.3f, 0.0f));
-		model = glm::scale(model, glm::vec3(0.05f, 0.05f, 0.01f));
-		shader.setMat4("model", model);
-		glDrawArrays(GL_TRIANGLES, 0, 36);
-	}
-}
 
 int main()
 {
@@ -456,12 +383,6 @@ int main()
 		// 输入
 		processInput(window);
 
-		// 更新雪花
-		updateSnowflakes(deltaTime);
-
-		// 更新光粒子
-		updateParticles(deltaTime);
-
 		// 开始渲染
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glEnable(GL_BLEND);
@@ -593,16 +514,6 @@ int main()
 
 			glBindVertexArray(VAO9);
 			glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
-		}
-
-		// 渲染雪花
-		{
-			renderSnowflakes(lightingShader);
-		}
-
-		// 渲染光粒子
-		if (lightsOn) {
-			renderParticles(lightingShader);
 		}
 
 		// 绘制灯方块
