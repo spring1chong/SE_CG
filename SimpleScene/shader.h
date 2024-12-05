@@ -30,7 +30,21 @@ public:
         {
             // open files
             vShaderFile.open(vertexPath);
+            if (!vShaderFile) {
+                std::cerr << "Error opening file: " << vertexPath << std::endl;
+                if (vShaderFile.bad()) {
+                    std::cerr << "Fatal error: badbit is set." << std::endl;
+                }
+                if (vShaderFile.fail()) {
+                    // Print a more detailed error message using strerror
+                    std::cerr << "Error details: " << errno << std::endl;
+                }
+                return; // 或者根据情况抛出异常
+            }
             fShaderFile.open(fragmentPath);
+            if (!fShaderFile) {
+                std::cout << "open error: " << fragmentPath << std::endl;
+            }
             std::stringstream vShaderStream, fShaderStream;
             // read file's buffer contents into streams
             vShaderStream << vShaderFile.rdbuf();
