@@ -1,19 +1,19 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include<imgui.h>
+#include<imgui_impl_glfw.h>
+#include<imgui_impl_opengl3.h>
 
 #include "shader.h"
 #include "camera.h"
 #include "model.h"
-
-#include <iostream>
-
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+#include <iostream>
 #include <vector>
 #include <cmath>
 #include <random>
@@ -107,6 +107,79 @@ float lastFrame = 0.0f;
 glm::vec3 lightPos(0.0f, 0.45f, -0.35f);
 glm::vec3 cubePos(0.0f, 0.0f, 0.0f);
 
+// 统一设置用到的坐标信息(每一行前三个数字为点的坐标，后三个为法向量)
+float vertices[] = {
+	-0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	 0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	 0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+
+	-0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+
+	-0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f,  0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f, -0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+
+	 0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+
+	-0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+
+	-0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
+	 0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f
+};
+float windmillVertices[] = {
+	-0.5f, 0.5f, -0.5f,  0.0f,  0.0f, 1.0f,
+	0.0f, 0.5f, -0.5f,  0.0f,  0.0f, 1.0f,
+	0.0f, -0.0f, -0.5f,  0.0f,  0.0f, 1.0f,
+
+	0.0f, -0.0f, -0.5f,  0.0f,  0.0f, 1.0f,
+	0.0f, 0.5f, -0.5f,  0.0f,  0.0f, 1.0f,
+	0.25f, 0.25f, -0.5f,  0.0f,  0.0f, 1.0f,
+};
+
+float angle = 0.0f;
+Parameter para_arr[7][2] = {
+	{Parameter(0.5f, 0.5f, 0.5f), Parameter(1.0f, 1.0f, 1.0f)},
+	{Parameter(0.5f, 0.5f, 0.5f), Parameter(1.0f, 1.0f, 1.0f)},
+	{Parameter(1.0f, 0.0f, 0.31f), Parameter(1.0f, 1.0f, 1.0f)},
+	{Parameter(1.0f, 0.5f, 0.31f), Parameter(1.0f, 1.0f, 1.0f)},
+	{Parameter(1.0f, 1.0f, 1.0f), Parameter(1.0f, 1.0f, 1.0f)},
+	{Parameter(0.55f, 0.27f, 0.07f), Parameter(1.0f, 1.0f, 1.0f)},
+	{Parameter(0.1f, 0.1f, 0.1f), Parameter(1.0f, 1.0f, 1.0f)} };
+glm::vec3 vec3_arr[8][2] = {
+	{cubePos, glm::vec3(2.0f, 1.0f, 1.0f)},
+	{cubePos, glm::vec3(2.0f, 1.0f, 1.0f)},
+	{cubePos - glm::vec3(0.5f, 0.0f, 0.0f), glm::vec3(1.0f)},
+	{cubePos + glm::vec3(0.5f, 0.0f, 0.0f), glm::vec3(1.0f)},
+	{cubePos, glm::vec3(2.0f, 1.0f, 1.0f)},
+	{cubePos + glm::vec3(0.0f, 0.0f, -0.301f), glm::vec3(1.0f, 0.6f, 0.0f)},
+	{cubePos + glm::vec3(0.0f, 0.0f, -0.3f), glm::vec3(0.95f, 0.55f, 0.0f)},
+	{cubePos + glm::vec3(0.0f, 0.0f, -0.299f), glm::vec3(0.3f, 0.3f, 0.0f)} }; // 用于保存每个物体的位置和大小
+
 bool drawWindmillFlag = false;
 bool fillWindmillFlag = false;
 bool rotateWindmillFlag = false;
@@ -122,8 +195,8 @@ int main()
 {
 	// 初始化并配置glfw
 	glfwInit();
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 4);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
 	// glfw创建窗口
@@ -151,68 +224,6 @@ int main()
 
 	// 配置全局 OpenGL 状态
 	glEnable(GL_DEPTH_TEST);
-
-	// 编译shader操作
-	Shader lightingShader("lighting.vs", "lighting.fs");
-	Shader lightCubeShader("lightcube.vs", "lightcube.fs");
-	Shader christmasTreeShader("christmas_tree.vs", "christmas_tree.fs");
-	Model christmasTreeModel("resources/obj/christmas_tree/christmas_tree.obj");
-	Shader tableShader("christmas_tree.vs", "christmas_tree.fs");
-	Model tableModel("resources/obj/table/table.obj");
-
-	// 统一设置用到的坐标信息(每一行前三个数字为点的坐标，后三个为法向量)
-	float vertices[] = {
-		-0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
-		 0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
-		 0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
-		 0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
-		-0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
-		-0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
-
-		-0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
-		 0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
-		 0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
-		 0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
-		-0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
-		-0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
-
-		-0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
-		-0.5f,  0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
-		-0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
-		-0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
-		-0.5f, -0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
-		-0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
-
-		 0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
-		 0.5f,  0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
-		 0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
-		 0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
-		 0.5f, -0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
-		 0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
-
-		-0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
-		 0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
-		 0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
-		 0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
-		-0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
-		-0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
-
-		-0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
-		 0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
-		 0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
-		 0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
-		-0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
-		-0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f
-	};
-	float windmillVertices[] = {
-		-0.5f, 0.5f, -0.5f,  0.0f,  0.0f, 1.0f,
-		0.0f, 0.5f, -0.5f,  0.0f,  0.0f, 1.0f,
-		0.0f, -0.0f, -0.5f,  0.0f,  0.0f, 1.0f,
-
-		0.0f, -0.0f, -0.5f,  0.0f,  0.0f, 1.0f,
-		0.0f, 0.5f, -0.5f,  0.0f,  0.0f, 1.0f,
-		0.25f, 0.25f, -0.5f,  0.0f,  0.0f, 1.0f,
-	};
 	//获取各个平面的数据
 	//float CeilingVertices[36], FloorVertices[36], LWallVertices[36], RWallVertices[36], FWallVertices[36];
 	float RoomVertices[5][36];
@@ -227,33 +238,21 @@ int main()
 	std::copy(windmillVertices + 0, windmillVertices + 18, FanVertices[0]);
 	std::copy(windmillVertices + 18, windmillVertices + 36, FanVertices[1]);
 
-
 	//unsigned int VBO1, VBO2, VBO3, VBO4, VBO5, VBO6, VBO7, VBO8;
 	//unsigned int CeilingVAO, FloorVAO, LWallVAO, RWallVAO, FWallVAO, lightCubeVAO, LLeafVAO, SLeafVAO;
 	unsigned int VBO[8], VAO[8];
 	//载入天花板的顶点信息 //载入地板的顶点信息 //载入左墙的顶点信息 //载入右墙的顶点信息 //载入前墙的顶点信息
 	for (size_t i = 0; i < 5; i++)
 	{
-		// 生成并绑定VAO
 		glGenVertexArrays(1, &VAO[i]);
 		glBindVertexArray(VAO[i]);
-
-		// 生成并绑定VBO
 		glGenBuffers(1, &VBO[i]);
 		glBindBuffer(GL_ARRAY_BUFFER, VBO[i]);
-
-		// 填充顶点数据
 		glBufferData(GL_ARRAY_BUFFER, sizeof(RoomVertices[i]), RoomVertices[i], GL_STATIC_DRAW);
-
-		// 配置顶点属性：位置
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 		glEnableVertexAttribArray(0);
-
-		// 配置顶点属性：法向量
 		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
 		glEnableVertexAttribArray(1);
-
-		// 解绑VAO和VBO（可选）
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		glBindVertexArray(0);
 	}
@@ -261,16 +260,11 @@ int main()
 	{
 		glGenVertexArrays(1, &VAO[5]);
 		glBindVertexArray(VAO[5]);
-
 		glGenBuffers(1, &VBO[5]);
 		glBindBuffer(GL_ARRAY_BUFFER, VBO[5]);
-
 		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 		glEnableVertexAttribArray(0);
-
-		// 解绑VAO和VBO（可选，防止意外修改）
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		glBindVertexArray(0);
 	}
@@ -279,18 +273,13 @@ int main()
 	{
 		glGenVertexArrays(1, &VAO[i]);
 		glBindVertexArray(VAO[i]);
-
 		glGenBuffers(1, &VBO[i]);
 		glBindBuffer(GL_ARRAY_BUFFER, VBO[i]);
-
 		glBufferData(GL_ARRAY_BUFFER, sizeof(FanVertices[i - 6]), FanVertices[i - 6], GL_STATIC_DRAW);
-
 		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(0 * sizeof(float)));
 		glEnableVertexAttribArray(0);
-
 		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
 		glEnableVertexAttribArray(1);
-
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		glBindVertexArray(0);
 	}
@@ -305,23 +294,17 @@ int main()
 	std::vector<glm::vec3> subdividedMesh = subdivideMesh(circleMesh);
 	applyRandomOffsetAndSmoothing(subdividedMesh, offsetRange, smoothingIterations);
 	std::vector<glm::vec3> extrudedMesh = extrudeMesh(subdividedMesh, height);
-
 	unsigned int VAO9, VBO9, EBO;
 	glGenVertexArrays(1, &VAO9);
 	glGenBuffers(1, &VBO9);
 	glGenBuffers(1, &EBO);
 	glBindVertexArray(VAO9);
-
-	// 添加上下面的中心顶点
 	glm::vec3 topCenter(0.0f, height, 0.0f);
 	glm::vec3 bottomCenter(0.0f, 0.0f, 0.0f);
 	extrudedMesh.push_back(topCenter);
 	extrudedMesh.push_back(bottomCenter);
-
 	glBindBuffer(GL_ARRAY_BUFFER, VBO9);
 	glBufferData(GL_ARRAY_BUFFER, extrudedMesh.size() * sizeof(glm::vec3), &extrudedMesh[0], GL_STATIC_DRAW);
-
-	// 生成索引数据
 	std::vector<unsigned int> indices;
 	int numSegments = extrudedMesh.size() / 2 - 1;
 	for (int i = 0; i < numSegments; ++i) {
@@ -346,30 +329,106 @@ int main()
 	}
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices[0], GL_STATIC_DRAW);
-	// 配置顶点属性指针
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
 	glEnableVertexAttribArray(0);
-	// 解绑VAO
 	glBindVertexArray(0);
 
-	float angle = 0.0f;
-	Parameter para_arr[7][2] = {
-		{Parameter(0.5f, 0.5f, 0.5f), Parameter(1.0f, 1.0f, 1.0f)},
-		{Parameter(0.5f, 0.5f, 0.5f), Parameter(1.0f, 1.0f, 1.0f)},
-		{Parameter(1.0f, 0.0f, 0.31f), Parameter(1.0f, 1.0f, 1.0f)},
-		{Parameter(1.0f, 0.5f, 0.31f), Parameter(1.0f, 1.0f, 1.0f)},
-		{Parameter(1.0f, 1.0f, 1.0f), Parameter(1.0f, 1.0f, 1.0f)},
-		{Parameter(0.55f, 0.27f, 0.07f), Parameter(1.0f, 1.0f, 1.0f)},
-		{Parameter(0.1f, 0.1f, 0.1f), Parameter(1.0f, 1.0f, 1.0f)} };
-	glm::vec3 vec3_arr[8][2] = {
-		{cubePos, glm::vec3(2.0f, 1.0f, 1.0f)},
-		{cubePos, glm::vec3(2.0f, 1.0f, 1.0f)},
-		{cubePos - glm::vec3(0.5f, 0.0f, 0.0f), glm::vec3(1.0f)},
-		{cubePos + glm::vec3(0.5f, 0.0f, 0.0f), glm::vec3(1.0f)},
-		{cubePos, glm::vec3(2.0f, 1.0f, 1.0f)},
-		{cubePos + glm::vec3(0.0f, 0.0f, -0.301f), glm::vec3(1.0f, 0.6f, 0.0f)},
-		{cubePos + glm::vec3(0.0f, 0.0f, -0.3f), glm::vec3(0.95f, 0.55f, 0.0f)},
-		{cubePos + glm::vec3(0.0f, 0.0f, -0.299f), glm::vec3(0.3f, 0.3f, 0.0f)} }; // 用于保存每个物体的位置和大小
+	int particlenum = 3000;
+	float* verts = new float[3 * particlenum];
+	float* vel = new float[3 * particlenum];
+	for (int i = 0; i < particlenum; ++i)
+	{
+		float theta = (rand() / (float)(RAND_MAX)) * 2.0f * M_PI;
+		float r = sqrt(rand() / (float)(RAND_MAX)) * 1;
+		float x = r * cos(theta);
+		float z = r * sin(theta);
+
+		float y = (rand() / (float)(RAND_MAX)) * 2 - 1;
+
+		verts[3 * i + 0] = x; // 圆柱范围内的 X
+		verts[3 * i + 1] = y; // 圆柱范围内的 Y
+		verts[3 * i + 2] = z; // 圆柱范围内的 Z
+
+		vel[3 * i + 0] = 0.0f;  // Random X velocity, can stay zero for snow
+		vel[3 * i + 1] = -0.5f; // Snow falling down, initial velocity
+		vel[3 * i + 2] = 0.0f;  // No initial Z velocity
+	}
+	unsigned int snowVAO;
+	glGenVertexArrays(1, &snowVAO);
+	unsigned int snowVBO;
+	glGenBuffers(1, &snowVBO);
+	glBindVertexArray(snowVAO);
+	glBindBuffer(GL_ARRAY_BUFFER, snowVBO);
+	glBufferData(GL_ARRAY_BUFFER, particlenum * 3 * sizeof(float), verts, GL_STATIC_DRAW);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+	unsigned int snowPssbo;
+	glGenBuffers(1, &snowPssbo);
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, snowPssbo);
+	glBufferData(GL_SHADER_STORAGE_BUFFER, particlenum * 3 * sizeof(float), verts, GL_STATIC_DRAW);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, snowPssbo);
+	unsigned int snowVssbo;
+	glGenBuffers(1, &snowVssbo);
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, snowVssbo);
+	glBufferData(GL_SHADER_STORAGE_BUFFER, particlenum * 3 * sizeof(float), vel, GL_STATIC_DRAW);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, snowVssbo);
+
+	for (int i = 0; i < particlenum; ++i)
+	{
+		float theta = 1.0f * M_PI * (rand() / (float)(RAND_MAX));
+		float phi = 2.0f * M_PI * (rand() / (float)(RAND_MAX));
+		float x = sin(theta) * cos(phi);
+		float y = sin(theta) * sin(phi);
+		float z = cos(theta);
+		float speed = (rand() / (float)(RAND_MAX)) * 1.0f;
+		verts[3 * i + 0] = 0.0f;
+		verts[3 * i + 1] = 0.0f;
+		verts[3 * i + 2] = 0.0f;
+		vel[3 * i + 0] = x * speed;
+		vel[3 * i + 1] = y * speed;
+		vel[3 * i + 2] = z * speed;
+	}
+	unsigned int lightVAO;
+	glGenVertexArrays(1, &lightVAO);
+	unsigned int lightVBO;
+	glGenBuffers(1, &lightVBO);
+	glBindVertexArray(lightVAO);
+	glBindBuffer(GL_ARRAY_BUFFER, lightVBO);
+	glBufferData(GL_ARRAY_BUFFER, particlenum * 3 * sizeof(float), verts, GL_STATIC_DRAW);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+	unsigned int lightPssbo;
+	glGenBuffers(1, &lightPssbo);
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, lightPssbo);
+	glBufferData(GL_SHADER_STORAGE_BUFFER, particlenum * 3 * sizeof(float), verts, GL_STATIC_DRAW);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, lightPssbo);
+	unsigned int lightVssbo;
+	glGenBuffers(1, &lightVssbo);
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, lightVssbo);
+	glBufferData(GL_SHADER_STORAGE_BUFFER, particlenum * 3 * sizeof(float), vel, GL_STATIC_DRAW);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, lightVssbo);
+
+	// 编译shader操作
+	Shader lightingShader("lighting.vs", "lighting.fs");
+	Shader lightCubeShader("lightcube.vs", "lightcube.fs");
+	Shader christmasTreeShader("christmas_tree.vs", "christmas_tree.fs");
+	Model christmasTreeModel("resources/obj/christmas_tree/christmas_tree.obj");
+	Shader tableShader("christmas_tree.vs", "christmas_tree.fs");
+	Model tableModel("resources/obj/table/table.obj");
+	Shader shader1("test.vert", "test.frag");
+	ComputeShader cs("test.comp");
+	ComputeShader cs2("test2.comp");
+	//Shader shader1("test.vert", "test.frag","test.tesc","test.tese","test.gs");
+
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	// Setup Platform/Renderer backends
+	ImGui_ImplGlfw_InitForOpenGL(window, true);
+	ImGui_ImplOpenGL3_Init("#version 330");
+	int inner = 2;
+	int outer = 2;
+	glEnable(GL_VERTEX_PROGRAM_POINT_SIZE);
+
 	// 渲染循环
 	while (!glfwWindowShouldClose(window))
 	{
@@ -378,6 +437,23 @@ int main()
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;
 
+		bool imguiactive = false;
+		// Start the Dear ImGui frame
+		ImGui_ImplOpenGL3_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+		ImGui::Begin("control", &imguiactive, ImGuiWindowFlags_MenuBar);
+		ImGui::SetWindowPos(ImVec2(2, 2));
+		ImGui::SetWindowSize(ImVec2(200, 100));
+		ImGui::Text("particles");
+		ImGui::End();
+		ImGui::Render();
+		/*glPolygonMode(GL_FRONT, GL_LINE);
+		glPolygonMode(GL_BACK, GL_LINE);*/
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		/*glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT);
+		processInput(window);*/
 		// 输入
 		processInput(window);
 
@@ -391,11 +467,72 @@ int main()
 		//lightPos.x = sin(glfwGetTime()) * 2.0f;
 		//lightPos.y = sin(glfwGetTime() / 2.0f) * 1.0f;
 
-		// 确保在设置 Uniforms/Drawing 对象时激活 Shader
-		lightingShader.use();
 		glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
 		glm::mat4 view = camera.GetViewMatrix();
 		glm::mat4 model = glm::mat4(1.0f);
+
+		if (startSnowing)
+		{
+			shader1.use();
+			shader1.setVec3("color", 1.0, 1.0, 1.0);
+			shader1.setInt("inner", inner);
+			shader1.setInt("outer", outer);
+			shader1.setFloat("pointSize", 2.0);
+			shader1.setMat4("projection", projection);
+			shader1.setMat4("view", view);
+			model = glm::mat4(1.0f);
+			model = glm::translate(model, glm::vec3(0.0f, 0.05f, 0.0f));
+			model = glm::scale(model, glm::vec3(0.1f, 0.15f, 0.1f));
+			shader1.setMat4("model", model);
+			glBindVertexArray(snowVAO);
+			glDrawArrays(GL_POINTS, 0, particlenum);
+			glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, snowPssbo);
+			glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, snowVssbo);
+			glUseProgram(cs.ID);
+			glUniform1f(glGetUniformLocation(cs.ID, "dt"), 0.001);
+			glDispatchCompute(particlenum, 1, 1);
+			glBindBuffer(GL_SHADER_STORAGE_BUFFER, snowPssbo);
+			float* data = (float*)glMapBufferRange(GL_SHADER_STORAGE_BUFFER, 0, particlenum * 3 * sizeof(float), GL_MAP_READ_BIT);
+			glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
+			glBindVertexArray(snowVAO);
+			glBindBuffer(GL_ARRAY_BUFFER, snowVBO);
+			glBufferData(GL_ARRAY_BUFFER, particlenum * 3 * sizeof(float), data, GL_STATIC_DRAW);
+			glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+			glEnableVertexAttribArray(0);
+		}
+
+		if (lightsOn)
+		{
+			shader1.use();
+			shader1.setVec3("color", 1.0f, 0.84f, 0.0f);
+			shader1.setInt("inner", inner);
+			shader1.setInt("outer", outer); 
+			shader1.setFloat("pointSize", 1.0);
+			shader1.setMat4("projection", projection);
+			shader1.setMat4("view", view);
+			model = glm::mat4(1.0f);
+			model = glm::translate(model, glm::vec3(0.0f, 0.19f, 0.0f));
+			model = glm::scale(model, glm::vec3(0.05f, 0.05f, 0.05f));
+			shader1.setMat4("model", model);
+			glBindVertexArray(lightVAO);
+			glDrawArrays(GL_POINTS, 0, particlenum);
+			glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, lightPssbo);
+			glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, lightVssbo);
+			glUseProgram(cs2.ID);
+			glUniform1f(glGetUniformLocation(cs2.ID, "dt"), 0.001);
+			glDispatchCompute(particlenum, 1, 1);
+			glBindBuffer(GL_SHADER_STORAGE_BUFFER, lightPssbo);
+			float* data = (float*)glMapBufferRange(GL_SHADER_STORAGE_BUFFER, 0, particlenum * 3 * sizeof(float), GL_MAP_READ_BIT);
+			glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
+			glBindVertexArray(lightVAO);
+			glBindBuffer(GL_ARRAY_BUFFER, lightVBO);
+			glBufferData(GL_ARRAY_BUFFER, particlenum * 3 * sizeof(float), data, GL_STATIC_DRAW);
+			glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+			glEnableVertexAttribArray(0);
+		}
+
+		// 确保在设置 Uniforms/Drawing 对象时激活 Shader
+		lightingShader.use();
 		// 设置光照参数
 		lightingShader.setVec3("lightPos", lightPos);
 		lightingShader.setVec3("viewPos", camera.Position);
@@ -529,37 +666,42 @@ int main()
 		}
 
 		// 绘制圣诞树
-		christmasTreeShader.use();
-		christmasTreeShader.setVec3("lightAmbient", 0.5f * glm::vec3(1.0f, 1.0f, 1.0f));
-		christmasTreeShader.setVec3("lightDiffuse", 0.2f * glm::vec3(1.0f, 1.0f, 1.0f));
-		christmasTreeShader.setVec3("lightSpecular", glm::vec3(1.0f, 1.0f, 1.0f));
-		christmasTreeShader.setVec3("lightPos", lightPos);
-		christmasTreeShader.setVec3("viewPos", camera.Position);
-		christmasTreeShader.setMat4("projection", projection);
-		christmasTreeShader.setMat4("view", view);
-		model = glm::mat4(1.0f);
-		model = glm::translate(model, glm::vec3(0.0f, -0.1f, 0.0f));
-		model = glm::scale(model, glm::vec3(0.15f, 0.15f, 0.15f));
-		christmasTreeShader.setMat4("model", model);
-		christmasTreeModel.Draw(christmasTreeShader);
+		{
+			christmasTreeShader.use();
+			christmasTreeShader.setVec3("lightAmbient", 0.5f * glm::vec3(1.0f, 1.0f, 1.0f));
+			christmasTreeShader.setVec3("lightDiffuse", 0.2f * glm::vec3(1.0f, 1.0f, 1.0f));
+			christmasTreeShader.setVec3("lightSpecular", glm::vec3(1.0f, 1.0f, 1.0f));
+			christmasTreeShader.setVec3("lightPos", lightPos);
+			christmasTreeShader.setVec3("viewPos", camera.Position);
+			christmasTreeShader.setMat4("projection", projection);
+			christmasTreeShader.setMat4("view", view);
+			model = glm::mat4(1.0f);
+			model = glm::translate(model, glm::vec3(0.0f, -0.1f, 0.0f));
+			model = glm::scale(model, glm::vec3(0.15f, 0.15f, 0.15f));
+			christmasTreeShader.setMat4("model", model);
+			christmasTreeModel.Draw(christmasTreeShader);
+		}
 
 		// 绘制桌子
-		tableShader.use();
-		tableShader.setVec3("lightAmbient", 0.5f * glm::vec3(1.0f, 1.0f, 1.0f));
-		tableShader.setVec3("lightDiffuse", 0.2f * glm::vec3(1.0f, 1.0f, 1.0f));
-		tableShader.setVec3("lightSpecular", glm::vec3(1.0f, 1.0f, 1.0f));
-		tableShader.setVec3("lightPos", lightPos);
-		tableShader.setVec3("viewPos", camera.Position);
-		tableShader.setMat4("projection", projection);
-		tableShader.setMat4("view", view);
-		model = glm::mat4(1.0f);
-		model = glm::translate(model, glm::vec3(-0.3f, -0.5, 0.15f));
-		model = glm::scale(model, glm::vec3(0.012f, 0.012f, 0.012f));
-		model = glm::rotate(model, glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-		tableShader.setMat4("model", model);
-		tableModel.Draw(tableShader);
+		{
+			tableShader.use();
+			tableShader.setVec3("lightAmbient", 0.5f * glm::vec3(1.0f, 1.0f, 1.0f));
+			tableShader.setVec3("lightDiffuse", 0.2f * glm::vec3(1.0f, 1.0f, 1.0f));
+			tableShader.setVec3("lightSpecular", glm::vec3(1.0f, 1.0f, 1.0f));
+			tableShader.setVec3("lightPos", lightPos);
+			tableShader.setVec3("viewPos", camera.Position);
+			tableShader.setMat4("projection", projection);
+			tableShader.setMat4("view", view);
+			model = glm::mat4(1.0f);
+			model = glm::translate(model, glm::vec3(-0.3f, -0.5, 0.15f));
+			model = glm::scale(model, glm::vec3(0.012f, 0.012f, 0.012f));
+			model = glm::rotate(model, glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+			tableShader.setMat4("model", model);
+			tableModel.Draw(tableShader);
+		}
 
 		// glfw：交换缓冲区和轮询 IO 事件（按下/释放键、移动鼠标等）
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 	}

@@ -10,6 +10,56 @@
 #include <sstream>
 #include <iostream>
 
+const char* read_shader(const char* Path)
+{
+    std::string Code;
+
+    std::ifstream ShaderFile;
+
+    // 保证ifstream对象可以抛出异常：
+    ShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+
+    try
+    {
+        // 打开文件
+        ShaderFile.open(Path);
+        std::stringstream ShaderStream;
+        // 读取文件的缓冲内容到数据流中
+        ShaderStream << ShaderFile.rdbuf();
+
+        // 关闭文件处理器
+        ShaderFile.close();
+
+        // 转换数据流到string
+        Code = ShaderStream.str();
+
+    }
+    catch (std::ifstream::failure e)
+    {
+        std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
+    }
+    std::string* tmp = new std::string(Code);
+    return tmp->c_str();
+}
+void compile_shader(const char* shadercode, unsigned int& shader, GLenum shaderType)
+{
+
+    int success;
+    char infoLog[512];
+
+    // 顶点着色器
+    shader = glCreateShader(shaderType);
+    glShaderSource(shader, 1, &shadercode, NULL);
+    glCompileShader(shader);
+    // 打印编译错误（如果有的话）
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+    if (!success)
+    {
+        glGetShaderInfoLog(shader, 512, NULL, infoLog);
+        std::cout << "ERROR::SHADER::COMPILATION_FAILED\n" << infoLog << std::endl;
+    };
+}
+
 class Shader
 {
 public:
@@ -177,4 +227,34 @@ private:
         }
     }
 };
+
+class ComputeShader
+{
+public:
+    // 程序ID
+    unsigned int ID;
+
+    // 构造器读取并构建着色器
+    ComputeShader(const char* cspath)
+    {
+        const char* cscode = read_shader(cspath);
+        unsigned int cs;
+        compile_shader(cscode, cs, GL_COMPUTE_SHADER);
+        ID = glCreateProgram();
+        glAttachShader(ID, cs);
+        glLinkProgram(ID);
+        int success;
+        char infoLog[512];
+        glGetProgramiv(ID, GL_LINK_STATUS, &success);
+        if (!success)
+        {
+            glGetProgramInfoLog(ID, 512, NULL, infoLog);
+            std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog << std::endl;
+        }
+
+    };
+    void use();
+
+};
+
 #endif

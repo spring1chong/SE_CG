@@ -142,6 +142,10 @@
     <None Include="lightcube.vs" />
     <None Include="lighting.fs" />
     <None Include="lighting.vs" />
+    <None Include="test.comp" />
+    <None Include="test.frag" />
+    <None Include="test.vert" />
+    <None Include="test2.comp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\..\..\..\IDE\lib\glad\src\glad.c" />

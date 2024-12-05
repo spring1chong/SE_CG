@@ -1,0 +1,28 @@
+#version 450 core
+
+layout(std430, binding = 0) buffer ppos
+{
+	vec3 pos[4];
+};
+layout(std430, binding = 1) buffer pvel
+{
+	vec3 vel[4];
+};
+layout(location=0)uniform float dt;
+layout(local_size_x = 1, local_size_y = 1) in;
+
+void main() {
+
+	// base pixel colour for image
+	vec3 cvel=vel[gl_GlobalInvocationID.x];
+	vec3 cpos=pos[gl_GlobalInvocationID.x];
+	cpos = cpos + cvel * dt;
+	
+	// if(abs(cpos.x)>1) cvel=vec3(-cvel.x,cvel.y,cvel.z);
+	// if(abs(cpos.y)>1) cvel=vec3(cvel.x,-cvel.y,cvel.z);
+	if(abs(cpos.y)>1) cpos.y=1.0;
+	// if(abs(cpos.z)>1) cvel=vec3(cvel.x,cvel.y,-cvel.z);
+	vel[gl_GlobalInvocationID.x]=cvel;
+	pos[gl_GlobalInvocationID.x]=cpos;
+
+}
